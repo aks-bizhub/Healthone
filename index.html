@@ -169,14 +169,16 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='bl
 
 /* plan building */
 function build(p){
-  const q=[]; if(p.warm>0)q.push({k:'ready',l:'Get ready',d:p.warm});
+  const q=[],half=p.restEx>0?Math.max(1,Math.round(p.restEx/2)):0; if(p.warm>0)q.push({k:'ready',l:'Get ready',d:p.warm});
   if(p.wuOn)p.wu.forEach((e,i)=>q.push({k:'warm',l:e.n||'Warm-up',d:e.t,i,n:p.wu.length}));
+  if(p.wuOn&&p.wu.length&&half)q.push({k:'rest',l:'Rest',d:half});
   for(let r=1;r<=p.rounds;r++)p.ex.forEach((e,i)=>{
     q.push({k:'work',l:e.n||'Exercise',d:e.t,r,i});
     const last=i==p.ex.length-1;
     if(!last&&p.restEx>0)q.push({k:'rest',l:'Rest',d:p.restEx});
     else if(last&&r<p.rounds&&p.restRound>0)q.push({k:'rest',l:'Round rest',d:p.restRound});
   });
+  if(p.cdOn&&p.cd.length&&half)q.push({k:'rest',l:'Rest',d:half});
   if(p.cdOn)p.cd.forEach((e,i)=>q.push({k:'cool',l:e.n||'Cool-down',d:e.t,i,n:p.cd.length}));
   return q;
 }
@@ -256,6 +258,7 @@ function plansHTML(){
       <div><label>Rest between exercises (sec)</label><input type="number" min="0" data-k="restEx" value="${p.restEx}"></div>
       <div><label>Rest after each round (sec)</label><input type="number" min="0" data-k="restRound" value="${p.restRound}"></div>
     </div>
+    <p class="mute" style="margin:12px 0 0">Half of the rest between exercises is also used between warm-up and the first exercise, and between the last exercise and cool-down.</p>
     <p class="mute" style="margin:14px 0 6px">Quick presets (set every lap and rest between exercises)</p>
     <div class="chips" style="margin:0">${PRESETS.map((x,i)=>`<button class="chip pre" data-a="pre" data-i="${i}">${x[0]}</button>`).join('')}</div>
   </div>
